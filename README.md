@@ -1,100 +1,73 @@
-# Mahesh Kumar — Developer Portfolio
+# React + TypeScript + Vite
 
-A personal portfolio website showcasing my projects, technical skills, and experience as a Full Stack Developer.
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-## 🚀 Live Demo
+Currently, two official plugins are available:
 
-[View Portfolio](https://mahesh-kumar-portfolio.vercel.app/)
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
 
-## 👨‍💻 About Me
+## React Compiler
 
-I'm **Mahesh Kumar Nalluri**, a Full Stack Developer with experience building responsive and scalable web applications.
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
-I primarily work with **React, JavaScript, TypeScript, Node.js, Express, and databases**. I enjoy building clean user interfaces, solving complex problems, and developing production-ready applications.
+## Expanding the ESLint configuration
 
-## 🛠️ Tech Stack
+If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
 
-### Frontend
+```js
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
 
-* React
-* JavaScript
-* TypeScript
-* HTML5
-* CSS3
-* Tailwind CSS
+      // Remove tseslint.configs.recommended and replace with this
+      tseslint.configs.recommendedTypeChecked,
+      // Alternatively, use this for stricter rules
+      tseslint.configs.strictTypeChecked,
+      // Optionally, add this for stylistic rules
+      tseslint.configs.stylisticTypeChecked,
 
-### Backend
-
-* Node.js
-* Express.js
-* REST APIs
-
-### Databases
-
-* MongoDB
-* PostgreSQL
-
-### Tools
-
-* Git
-* GitHub
-* Vite
-* VS Code
-
-## ✨ Features
-
-* Responsive design
-* Projects showcase
-* Skills and technology overview
-* Experience section
-* Contact information
-* Modern and clean user interface
-
-## 📂 Project Structure
-
-```text
-portfolio/
-├── public/
-├── src/
-│   ├── components/
-│   ├── assets/
-│   ├── App.jsx
-│   └── main.jsx
-├── package.json
-└── vite.config.js
+      // Other configs...
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
 ```
 
-## ⚙️ Getting Started
+You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
 
-### Clone the repository
+```js
+// eslint.config.js
+import reactX from 'eslint-plugin-react-x'
+import reactDom from 'eslint-plugin-react-dom'
 
-```bash
-git clone https://github.com/mahesh-0/portfolio.git
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+      // Enable lint rules for React
+      reactX.configs['recommended-typescript'],
+      // Enable lint rules for React DOM
+      reactDom.configs.recommended,
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
 ```
-
-### Navigate to the project
-
-```bash
-cd portfolio
-```
-
-### Install dependencies
-
-```bash
-npm install
-```
-
-### Start the development server
-
-```bash
-npm run dev
-```
-
-## 📬 Connect With Me
-
-* Portfolio: [mahesh-kumar-portfolio.vercel.app](https://mahesh-kumar-portfolio.vercel.app/)
-* GitHub: [@mahesh-0](https://github.com/mahesh-0)
-
----
-
-⭐ If you like this project, consider giving it a star.
