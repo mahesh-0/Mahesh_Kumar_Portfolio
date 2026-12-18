@@ -1,23 +1,49 @@
-import type { Project } from "../data";
+import { useEffect, useRef, useState } from "react";
+import type { Visual } from "../data";
 
 /**
  * Coded product mockups for each project, so the work section looks finished
  * before real screenshots exist. Swap any of these for an <img> later.
  */
-export default function ProjectVisual({ kind }: { kind: Project["visual"] }) {
+export default function ProjectVisual({ kind }: { kind: Visual }) {
   if (kind === "health") return <HealthVisual />;
   if (kind === "esign") return <EsignVisual />;
+  if (kind === "booking") return <BookingVisual />;
   return <SimVisual />;
 }
 
+/** Design stage size. Every mockup is laid out on this stage, then scaled to fit its frame. */
+const STAGE_W = 720;
+const STAGE_H = 450;
+
 function Frame({ children, tint }: { children: React.ReactNode; tint: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      setScale(Math.min(width / STAGE_W, height / STAGE_H));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   return (
     <div
-      className="relative h-full w-full overflow-hidden rounded-[20px]"
-      style={{ background: `radial-gradient(120% 90% at 80% 10%, ${tint}, #121214 60%)` }}
+      ref={ref}
+      className="relative h-full w-full overflow-hidden rounded-[inherit]"
+      style={{ background: `radial-gradient(120% 90% at 80% 10%, ${tint}, #121214 60%)`, borderRadius: "inherit" }}
       aria-hidden="true"
     >
-      {children}
+      <div
+        className="absolute top-1/2 left-1/2"
+        style={{ width: STAGE_W, height: STAGE_H, transform: `translate(-50%, -50%) scale(${scale})`, opacity: scale ? 1 : 0 }}
+      >
+        {children}
+      </div>
     </div>
   );
 }
@@ -107,6 +133,45 @@ function SimVisual() {
           <circle key={i} cx={x} cy={y} r="3" fill="#0B0B0C" stroke="#D4FF4F" />
         ))}
       </svg>
+    </Frame>
+  );
+}
+
+function BookingVisual() {
+  const cards = [
+    { t: "Home cleaning", p: "4.9 · 120 reviews", c: "#ffb86b" },
+    { t: "AC repair", p: "4.8 · 86 reviews", c: "#9db4ff" },
+    { t: "Plumbing", p: "4.7 · 64 reviews", c: "#6fe3c8" },
+  ];
+  return (
+    <Frame tint="#4a3212">
+      <div className="absolute top-[12%] left-[7%] w-[60%] rounded-xl border border-white/10 bg-[#F6F5F1] p-4 text-[#111] shadow-2xl transition-transform duration-700 group-hover:-translate-y-2">
+        <div className="mb-3 flex items-center justify-between">
+          <span className="font-display text-[18px] leading-none">Find a service</span>
+          <span className="rounded-full bg-[#111] px-2 py-0.5 text-[9px] text-white">Bengaluru</span>
+        </div>
+        <div className="flex flex-col gap-2">
+          {cards.map((c) => (
+            <div key={c.t} className="flex items-center gap-2.5 rounded-lg bg-white p-2">
+              <span className="h-7 w-7 shrink-0 rounded-md" style={{ background: c.c }} />
+              <div className="min-w-0 flex-1">
+                <div className="text-[11px] font-semibold">{c.t}</div>
+                <div className="text-[9px] text-[#6A6862]">{c.p}</div>
+              </div>
+              <span className="rounded-md bg-[#111] px-2 py-1 text-[9px] text-white">Book</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="absolute right-[7%] bottom-[14%] w-[34%] rounded-xl border border-white/10 bg-[#1a1a1f]/95 p-3 text-[11px] text-ink-2 shadow-2xl backdrop-blur transition-transform duration-700 group-hover:-translate-y-3">
+        <div className="mb-2 font-mono text-[9px] tracking-widest text-mute">BOOKING #1042</div>
+        {["Requested", "Accepted", "In progress"].map((s, i) => (
+          <div key={s} className="flex items-center gap-2 py-0.5">
+            <span className={`h-2 w-2 rounded-full ${i < 2 ? "bg-[#ffb86b]" : "border border-[#ffb86b]"}`} />
+            {s}
+          </div>
+        ))}
+      </div>
     </Frame>
   );
 }

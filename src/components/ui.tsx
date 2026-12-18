@@ -1,5 +1,8 @@
 import { useRef, type ReactNode, type MouseEvent } from "react";
 import { motion, useMotionValue, useSpring } from "motion/react";
+import { Link } from "react-router-dom";
+
+const MotionLink = motion.create(Link);
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -73,19 +76,23 @@ export function SectionTitle({ plain, italic, accent = false }: { plain: string;
 }
 
 /** Link that drifts toward the cursor, Apple-store style. */
+/** Link that drifts toward the cursor. Pass `to` for a page route, `href` for anything else. */
 export function Magnetic({
   children,
   href,
+  to,
   className = "",
   strength = 0.3,
   ...rest
 }: {
   children: ReactNode;
-  href: string;
+  href?: string;
+  to?: string;
   className?: string;
   strength?: number;
   target?: string;
   rel?: string;
+  download?: boolean | string;
   "aria-label"?: string;
 }) {
   const ref = useRef<HTMLAnchorElement>(null);
@@ -101,21 +108,39 @@ export function Magnetic({
     x.set(0);
     y.set(0);
   };
+  const common = { ref, onMouseMove: onMove, onMouseLeave: reset, style: { x, y }, className, "data-cursor": "hover", ...rest };
 
-  return (
-    <motion.a
-      ref={ref}
-      href={href}
-      onMouseMove={onMove}
-      onMouseLeave={reset}
-      style={{ x, y }}
-      className={className}
-      data-cursor="hover"
-      {...rest}
-    >
+  return to ? (
+    <MotionLink to={to} {...common}>
+      {children}
+    </MotionLink>
+  ) : (
+    <motion.a href={href} {...common}>
       {children}
     </motion.a>
   );
+}
+
+/** Large page header used at the top of every inner page. */
+export function PageHeader({ eyebrow, plain, italic, intro }: { eyebrow: string; plain: string; italic: string; intro?: string }) {
+  return (
+    <header className="mx-auto max-w-[1280px] px-5 pt-40 pb-16 sm:px-10 sm:pt-48 sm:pb-24">
+      <Eyebrow className="mb-8">{eyebrow}</Eyebrow>
+      <h1 className="font-display text-[clamp(64px,11vw,168px)] leading-[0.88] tracking-[-0.035em]">
+        <SplitLine text={plain} />
+        <SplitLine text={italic} delay={0.12} className="italic text-accent" />
+      </h1>
+      {intro && (
+        <Reveal delay={0.3}>
+          <p className="mt-10 max-w-[680px] text-[clamp(18px,1.7vw,22px)] leading-[1.6] text-ink-2">{intro}</p>
+        </Reveal>
+      )}
+    </header>
+  );
+}
+
+export function Chip({ children }: { children: ReactNode }) {
+  return <li className="rounded-full border border-white/10 bg-white/[0.02] px-3.5 py-1.5 text-[13px] text-ink-2">{children}</li>;
 }
 
 export function ArrowIcon({ className = "", size = 18 }: { className?: string; size?: number }) {
